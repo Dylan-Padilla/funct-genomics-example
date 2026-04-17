@@ -1,0 +1,134 @@
+---
+title: "Using the wood frog genome annotation in functional genomics analyses"
+institute: "<br>Yale School of the Environment<br>Yale Institute for Biospheric Studies<br>New Haven, Connecticut"
+engine: knitr
+format: 
+  revealjs:
+    chalkboard: true
+    incremental: true
+    logo: imgs/yale-logo.png
+    footer: "🔗 [https://dylanpadilla.netlify.app/](https://dylanpadilla.netlify.app/)"
+    slide-number: true
+    theme: [simple, assets/monash.scss]
+    show-slide-number: all
+    controls: true
+    width: 1280
+    height: 720
+    css: [assets/syntax-highlight.css, assets/custom.css, assets/pacman.css]
+    header-includes: |
+      <link rel="stylesheet" href="">
+execute:
+  echo: true
+---
+
+
+# [What do we refer to as "genome annotation"?]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+<br><br>
+
+Is the process of identifying, labeling, and interpreting the functional elements within a raw DNA sequence
+
+# [What an annotation looks like:]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+
+```{bash}
+
+#| echo: true
+#| output: true
+
+ls /Volumes/YSE_Data_Labs/SkellyLab/Dylan/aRanSyl-annotation/
+
+```
+
+#
+
+
+```{r}
+
+gff <- read.delim("/Users/dpadil10/ASU Dropbox/Dylan Padilla/Yale/aRanSyl-PopGen/data/aRansyl_genome.gff",
+                  header = FALSE, sep = "\t")
+colnames(gff) <- c("CHROM", "Source", "Type", "Start", "End",
+                   "Score", "Strand", "Phase", "Attributes")
+head(gff)
+
+
+```
+
+
+# [.gff file]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+<br><br>
+
+This is a GFF3 (General Feature Format version 3) file, a standard tab-delimited format used to describe genome features. Each row represents a specific part of a gene, and the columns provide technical details about its location and function
+
+
+# [.gff file]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+![](imgs/example.png)
+
+
+# [The Core Columns]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+- Column 1 (Sequence ID): CM053026.1 is the name of the scaffold or chromosome where the feature is located
+
+- Column 2 (Source): AUGUSTUS is the software program used to predict these gene models
+
+
+# [The Core Columns]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+- Column 3 (Type): This describes what the feature is. You can see a clear hierarchy here:
+
+1. gene: The entire region from start to finish
+2. mRNA: The predicted transcript
+3. CDS/exon: The actual protein-coding sequences
+4. start/stop_codon: The precise boundaries of the protein-coding region
+
+# [The Core Columns]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+- Columns 4 and 5 (Start & End): The exact DNA coordinates (e.g., 25109 to 26122)
+
+- Column 6 (Score): The confidence level of the prediction (e.g., 0.26 or 0.93). A . means no score is available
+
+- Column 7 (Strand): + means the gene is on the forward strand; - would mean the reverse
+
+- Column 8 (Phase): Used for CDS features to indicate where the next codon begins
+
+# [The Attributes Column (Final Column)]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+This is the most important part for your research. It uses a Key=Value format:
+
+- Look at the very last line (product=Pepsin). This is a "functional annotation," telling you that this specific gene likely codes for the enzyme Pepsin
+
+# [Why this matters]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+<br><br>
+
+While this file shows the product name (Pepsin), it does not yet contain GO terms. To get them, you would typically take these protein sequences and run them through a tool like [InterProScan](https://www.ebi.ac.uk/interpro/search/sequence/) or [EggNOG-mapper](http://eggnog5.embl.de/#/app/home). Those tools would then "tag" these IDs with the alphanumeric GO IDs
+
+
+# [Gene Ontology (GO) enrichment analysis]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+<br><br>
+
+One of the main uses of the GO is to perform enrichment analysis on gene sets. For example, given a set of genes that are up-regulated under certain conditions, an enrichment analysis will find which GO terms are over-represented (or under-represented) using annotations for that gene set
+
+
+# [But what is a "GO term"]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+<br><br>
+
+[GO terms](https://academic.oup.com/nar/article/32/suppl_1/D258/2505186?login=false) (Gene Ontology terms) are a standardized, controlled vocabulary used to describe the functions of genes and proteins across all species. They provide a consistent framework to annotate gene products, detailing their molecular function, the biological processes they are involved in, and their cellular location. Over 38,000 defined terms exist to facilitate systematic data analysis
+
+
+# [For example]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+<br><br>
+
+Each GO term has a unique alphanumeric ID (e.g., GO:0008150), a name, a definition, and a domain
+
+
+# [Structure of the ID]{style="font-family:Lato;font-weight:normal;color:purple;font-size:50px"} {background=''}
+
+- The Prefix (GO:): This part of the ID acts as a "namespace" or label, identifying the term as belonging specifically to the Gene Ontology database
+
+- The Numerical Identifier (7 Digits): This is a serial number assigned to the term when it is first added to the ontology

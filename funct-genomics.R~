@@ -1,0 +1,17 @@
+## define candidate loci for GO analysis
+
+(adaptive.snps <- colnames(snppca)[which(-log10(pv$pvalue) > 5)])
+
+
+## data with all of the adaptive snps with their CHROM, POS, etc.
+head(fix.data)
+
+
+## using the genome wide annotation for the Mouse published on Bioconductor
+
+ego <- enrichGO(gene = EntrezID_gene_table$geneName,
+                OrgDb = org.Mm.eg.db,
+                keyType = "SYMBOL", # Or "ENTREZID", "ENSEMBL"
+                ont = "BP", # Biological Process, CC (Cellular Component), MF (Molecular Function)
+                pAdjustMethod = "BH",
+                qvalueCutoff = 0.05)
